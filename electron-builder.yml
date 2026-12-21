@@ -1,0 +1,22 @@
+appId: io.sldev.beyond
+productName: Beyond
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+linux:
+  target: [AppImage, deb]
+  icon: build/icons
+  # the window icon at runtime
+  extraResources:
+    - from: build/icons/512x512.png
+      to: icon.png
+  category: Development
+  maintainer: sldev-io
+mac:
+  target: [dmg]
+  category: public.app-category.developer-tools
+win:
+  target: [nsis]

@@ -1,0 +1,9 @@
+{
+  "full_name": "acme/widget",
+  "description": "A small widget for big jobs",
+  "homepage": "https://widget.example",
+  "stargazers_count": 3,
+  "forks_count": 1,
+  "subscribers_count": 2,
+  "default_branch": "main"
+}

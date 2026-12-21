@@ -1,0 +1,24 @@
+import type { Day, Project, Sample, SourceId } from '@shared/types'
+import type { Http } from '../http'
+import { snapshotGithub } from './github'
+import { snapshotNpm } from './npm'
+
+/** What one source read: the samples that came back, and a line per part that didn't. */
+export interface SourceResult {
+  samples: Sample[]
+  errors: string[]
+}
+
+export interface Target {
+  source: SourceId
+  target: string
+}
+
+/** The things a project measures, one per source and target. */
+export function targetsOf(p: Project): Target[] {
+  return [...(p.github ? [{ source: 'github' as const, target: p.github }] : []), ...p.npm.map((target) => ({ source: 'npm' as const, target }))]
+}
+
+export function readTarget(t: Target, http: Http, today: Day, lastOk: Day | null): Promise<SourceResult> {
+  return t.source === 'github' ? snapshotGithub(t.target, http, today) : snapshotNpm(t.target, http, today, lastOk)
+}

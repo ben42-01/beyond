@@ -16,7 +16,7 @@ It shares their look and their rules, but it doesn't need them: Beyond works for
 Free and open source (Apache-2.0), like the rest of sldev: no paywall, licence or locked feature, ever. A desktop app
 (Linux, Windows, macOS): the owner's data never leaves their machine, and there is no Beyond server.
 
-Repo: https://github.com/ben42-01/beyond (to be created) · default branch `master` · npm name, if a CLI ever ships:
+Repo: https://github.com/ben42-01/beyond · default branch `master` · npm name, if a CLI ever ships:
 `sldev-beyond` (`beyond` and `beyond-cli` are taken)
 
 ## How we know it works: our own projects first
@@ -192,14 +192,15 @@ against real data.
 **Targets for our own projects in the first 90 days** are the owner's to set in M0 (a proposal for sldev-io: 250 GitHub
 stars, 1,000 unique repo visitors a month, 300 installer downloads, 10 people who wrote in who aren't the owner).
 
-## Commands (planned, to be filled in when scaffolded)
+## Commands
 
 ```bash
 npm ci
 npm run dev:nosandbox   # the app with HMR (Ubuntu needs --no-sandbox, as sldev-io)
 npm run typecheck
-npm test                # vitest; sources against recorded fixtures, never live APIs
-npm run e2e -- <name>   # drive the real app with fake CLIs and fake API servers, screenshots in .e2e-out/
+npm test                # vitest; sources against fixtures in test/fixtures, never live APIs
+npm run e2e -- <name>   # scripts/e2e/scenarios/<name>.cjs: the built app with a fake gh and a fake npm server,
+                        # screenshots and log in .e2e-out/<name>/ (scenarios: measure, no-traffic)
 npm run dist:linux      # installers into dist/
 ```
 
@@ -228,6 +229,10 @@ and kind to a reader who is nervous about promoting their own work.
   (no site analytics, old releases deleted with their download counts by `KEEP_DAYS`) are not fixed ahead: Beyond's M0
   finds and records them, and its recommendations, approved by the owner, are what changes sldev-io. That's the first
   proof that the tool gives value.
+- 2026-12-21: **GitHub is read through the owner's `gh` login** (`gh api`, argv, read-only), as sldev-io does, so
+  M0 stores no GitHub token. The vault arrives with the first source that needs its own token (analytics, channels).
+- 2026-12-21: samples are keyed by **source and target** (a repository, a package), not by project, so two projects
+  sharing a repository (sldev-io and sldev-cli) share its history, and removing a project never loses numbers.
 
 ## Open questions
 

@@ -1,0 +1,14 @@
+[
+  {
+    "path": "/acme/widget",
+    "title": "acme/widget: A small widget",
+    "count": 30,
+    "uniques": 9
+  },
+  {
+    "path": "/acme/widget/releases",
+    "title": "Releases",
+    "count": 5,
+    "uniques": 2
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "tag_name": "v1.1.0",
+    "draft": false,
+    "assets": [
+      {
+        "name": "widget-1.1.0.AppImage",
+        "download_count": 4
+      },
+      {
+        "name": "widget-1.1.0.dmg",
+        "download_count": 2
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.2.0-draft",
+    "draft": true,
+    "assets": [
+      {
+        "name": "x",
+        "download_count": 0
+      }
+    ]
+  }
+]

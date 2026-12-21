@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+// Fake GitHub CLI for e2e: `gh api <path>` answered from test/fixtures/github, the same files the unit tests use.
+// FAKE_GH_LOG=<file> appends every call. FAKE_GH_NO_TRAFFIC=1 refuses traffic like a token without push access.
+const fs = require('fs')
+const path = require('path')
+const args = process.argv.slice(2)
+if (process.env.FAKE_GH_LOG) fs.appendFileSync(process.env.FAKE_GH_LOG, args.join(' ') + '\n')
+if (args[0] !== 'api') {
+  process.stderr.write(`fake gh: only api is faked (${args.join(' ')})\n`)
+  process.exit(1)
+}
+const p = args[args.length - 1]
+if (process.env.FAKE_GH_NO_TRAFFIC && p.includes('/traffic/')) {
+  process.stderr.write('gh: Must have push access to view repository collaborators. (HTTP 403)\n')
+  process.exit(1)
+}
+const routes = [
+  [/^repos\/acme\/widget$/, 'repo.json'],
+  [/^repos\/acme\/widget\/traffic\/views$/, 'views.json'],
+  [/^repos\/acme\/widget\/traffic\/clones$/, 'clones.json'],
+  [/^repos\/acme\/widget\/traffic\/popular\/referrers$/, 'referrers.json'],
+  [/^repos\/acme\/widget\/traffic\/popular\/paths$/, 'paths.json'],
+  [/^repos\/acme\/widget\/stargazers\?per_page=100&page=1$/, 'stargazers.json'],
+  [/^repos\/acme\/widget\/releases\?per_page=100&page=1$/, 'releases.json'],
+  [/^search\/issues\?/, 'search-others.json'],
+  [/^repos\/acme\/widget\/git\/trees\//, 'tree.json'],
+  [/^repos\/acme\/widget\/contents\/package\.json$/, 'contents-package.json'],
+  [/^repos\/acme\/widget\/contents\/cli\/package\.json$/, 'contents-cli-package.json']
+]
+const r = routes.find(([re]) => re.test(p))
+if (!r) {
+  process.stderr.write(`gh: Not Found (HTTP 404)\n`)
+  process.exit(1)
+}
+process.stdout.write(fs.readFileSync(path.join(__dirname, '../../../test/fixtures/github', r[1])))

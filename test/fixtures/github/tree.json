@@ -1,0 +1,24 @@
+{
+  "tree": [
+    {
+      "path": "package.json",
+      "type": "blob"
+    },
+    {
+      "path": "cli/package.json",
+      "type": "blob"
+    },
+    {
+      "path": "node_modules/x/package.json",
+      "type": "blob"
+    },
+    {
+      "path": "examples/demo/package.json",
+      "type": "blob"
+    },
+    {
+      "path": "src",
+      "type": "tree"
+    }
+  ]
+}
