@@ -17,6 +17,7 @@ const routes: [RegExp, string][] = [
   [/^repos\/acme\/widget\/git\/trees\/main\?recursive=1$/, 'github/tree.json'],
   [/^repos\/acme\/widget\/contents\/package\.json$/, 'github/contents-package.json'],
   [/^repos\/acme\/widget\/contents\/cli\/package\.json$/, 'github/contents-cli-package.json'],
+  [/^repos\/acme\/widget\/readme$/, 'github/readme.json'],
   [/^https:\/\/api\.npmjs\.org\/downloads\/range\/[\d-]+:2026-12-21\/widget-cli$/, 'npm/range-year.json'],
   [/^https:\/\/registry\.npmjs\.org\/widget-cli$/, 'npm/registry-widget-cli.json']
 ]
@@ -39,6 +40,12 @@ export function fakeHttp(fail: [RegExp, string][] = []): FakeHttp {
   return {
     calls,
     gh: async <T>(path: string) => answer(path) as T,
+    page: async (url: string) => {
+      calls.push(url)
+      const f = fail.find(([re]) => re.test(url))
+      if (f) throw new Error(f[1])
+      return { status: 200, html: readFileSync(join(__dirname, 'fixtures', 'site', 'index.html'), 'utf8') }
+    },
     json: async <T>(url: string) => {
       if (url.includes('/missing-pkg')) {
         calls.push(url)

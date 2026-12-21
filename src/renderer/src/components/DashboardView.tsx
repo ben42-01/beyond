@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Dashboard, KeyedValue, RunInfo } from '@shared/types'
 import { message } from '../lib/errors'
 import { Columns, Line } from './Charts'
+import { PresenceCard } from './PresenceCard'
 
 const fmt = (n: number): string => n.toLocaleString('en-US')
 
@@ -194,6 +195,8 @@ export function DashboardView({ id, onRemoved }: { id: string; onRemoved: () => 
           </div>
         ))}
       </div>
+
+      <PresenceCard d={d} />
 
       <div className="grid2">
         <Card

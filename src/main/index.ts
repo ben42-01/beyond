@@ -3,6 +3,7 @@ import { existsSync } from 'fs'
 import { homedir } from 'os'
 import { isAbsolute, join } from 'path'
 import { dayOf } from '@shared/days'
+import { classifyLink } from '@shared/presence'
 import { parseGithubRepo, projectId } from '@shared/repo'
 import { resolveTheme, THEME_ARG, WINDOW_COLORS, type ResolvedTheme, type ThemePref } from '@shared/theme'
 import { DEFAULT_SETTINGS, type NewProject, type Project, type Settings } from '@shared/types'
@@ -125,12 +126,27 @@ function handlers(): void {
       github: github ?? undefined,
       npm,
       site: input.site?.trim() || undefined,
+      links: [],
       added: dayOf(new Date())
     }
     saveProject(ws, p)
     // the first snapshot right away: it is what keeps the 14 days of traffic GitHub would drop
     void measure.snapshot(p).catch((e) => console.error('snapshot', p.id, e))
     return p
+  })
+  ipcMain.handle('projects:addLink', (_e, id: string, url: string) => {
+    const ws = workspace()
+    const p = project(id)
+    const place = classifyLink(String(url))
+    if (!ws || !place) throw new Error('That is not a web address. Paste the full link, starting with https://')
+    if (!p.links.includes(place.url)) saveProject(ws, { ...p, links: [...p.links, place.url] })
+    win?.webContents.send('data:changed', id)
+  })
+  ipcMain.handle('projects:removeLink', (_e, id: string, url: string) => {
+    const ws = workspace()
+    const p = project(id)
+    if (ws) saveProject(ws, { ...p, links: p.links.filter((l) => l !== url) })
+    win?.webContents.send('data:changed', id)
   })
   ipcMain.handle('projects:remove', (_e, id: string) => {
     const ws = workspace()

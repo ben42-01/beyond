@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, daysBetween } from '@shared/days'
 import { installerKind, releaseSamples, releaseSummary, starSamples, trafficSamples } from '@shared/github'
+import { analyticsIn, checklist, classifyLink, placesOf, readmeFacts } from '@shared/presence'
 import { resolveTheme, themeFromArgv } from '@shared/theme'
 import { npmPointsAt, npmRange, npmRangePath } from '@shared/npm'
 import { parseProjectFile, projectFileText } from '@shared/projectFile'
@@ -79,7 +80,7 @@ describe('npm', () => {
 
 describe('sources.yml', () => {
   it('round-trips a project', () => {
-    const p = { id: 'widget', name: 'Widget', description: 'Small: but "good"', github: 'acme/widget', npm: ['widget-cli', '@acme/w'], site: 'https://w.example', added: '2026-12-21' }
+    const p = { id: 'widget', name: 'Widget', description: 'Small: but "good"', github: 'acme/widget', npm: ['widget-cli', '@acme/w'], site: 'https://w.example', links: ['https://bsky.app/profile/w.example'], added: '2026-12-21' }
     const text = projectFileText(p)
     expect(text.startsWith('# sldev Beyond')).toBe(true)
     expect(parseProjectFile('widget', text)).toEqual(p)
@@ -92,6 +93,7 @@ describe('sources.yml', () => {
       github: 'acme/widget',
       npm: ['widget-cli'],
       site: undefined,
+      links: [],
       added: '2026-12-21'
     })
     expect(parseProjectFile('x', 'github: not a repo\n').github).toBeUndefined()
@@ -138,5 +140,63 @@ describe('theme', () => {
     expect(resolveTheme('system', true)).toBe('dark')
     expect(themeFromArgv(['electron', '--beyond-theme=light'])).toBe('light')
     expect(themeFromArgv([])).toBe('dark')
+  })
+})
+
+describe('presence', () => {
+  it.each([
+    ['https://bsky.app/profile/sldev.io', 'social', 'Bluesky'],
+    ['https://x.com/sldev', 'social', 'X'],
+    ['https://mastodon.social/@sldev', 'social', 'Mastodon'],
+    ['https://fosstodon.org/@someone/', 'social', 'Mastodon'],
+    ['https://www.youtube.com/@sldev', 'video', 'YouTube'],
+    ['https://github.com/sindresorhus/awesome-electron', 'listing', 'awesome list'],
+    ['https://github.com/acme/widget', 'code', 'GitHub'],
+    ['https://marketplace.visualstudio.com/items?itemName=a.b', 'store', 'VS Code Marketplace'],
+    ['https://www.producthunt.com/posts/widget', 'listing', 'Product Hunt'],
+    ['https://news.ycombinator.com/item?id=1', 'community', 'Hacker News'],
+    ['https://example.org/blog/widget', 'other', 'Link']
+  ])('%s is %s (%s)', (url, kind, label) => expect(classifyLink(url)).toMatchObject({ kind, label }))
+
+  it('refuses what is not a web address', () => {
+    expect(classifyLink('bsky.app/profile/x')).toBeNull()
+    expect(classifyLink('javascript:alert(1)')).toBeNull()
+    expect(classifyLink('file:///etc/passwd')).toBeNull()
+  })
+
+  it('lists found places first and skips links that repeat them', () => {
+    const p = { id: 'w', name: 'w', github: 'acme/widget', npm: ['widget-cli'], site: 'https://w.example', links: ['https://w.example/', 'https://bsky.app/profile/w'], added: '' }
+    expect(placesOf(p, true).map((x) => [x.label, x.auto])).toEqual([
+      ['GitHub', true],
+      ['GitHub Releases', true],
+      ['npm', true],
+      ['Website', true],
+      ['Bluesky', false]
+    ])
+  })
+
+  it('reads what a README shows', () => {
+    expect(readmeFacts('# x\n\n![demo](docs/demo.gif)\n\n## Installation\n')).toEqual({ image: true, install: true })
+    expect(readmeFacts('# x\n\nJust words.')).toEqual({ image: false, install: false })
+    expect(readmeFacts('Run `pip install x`').install).toBe(true)
+    expect(readmeFacts('<img src="shot.png">').image).toBe(true)
+  })
+
+  it('recognises analytics tools a site loads', () => {
+    expect(analyticsIn('<script defer data-domain="x" src="https://plausible.io/js/script.js"></script>')).toEqual(['Plausible'])
+    expect(analyticsIn('<script src="/_vercel/insights/script.js"></script>')).toEqual(['Vercel Analytics'])
+    expect(analyticsIn('<h1>no tracking</h1>')).toEqual([])
+  })
+
+  it('checks only what was measured, and says what to do', () => {
+    const p = { id: 'w', name: 'w', github: 'acme/widget', npm: [], links: [], added: '' }
+    expect(checklist(p, { npmKeywords: {}, siteAnalytics: [] })).toEqual([])
+    const c = checklist(p, { topics: 0, license: 1, releases: 0, npmKeywords: {}, siteAnalytics: [] })
+    expect(c.map((x) => [x.id, x.state])).toEqual([
+      ['topics', 'todo'],
+      ['license', 'ok'],
+      ['releases', 'todo']
+    ])
+    expect(c[0].detail).toBe('No topics: add a few words people search for.')
   })
 })

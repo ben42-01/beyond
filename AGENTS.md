@@ -192,6 +192,24 @@ against real data.
 **Targets for our own projects in the first 90 days** are the owner's to set in M0 (a proposal for sldev-io: 250 GitHub
 stars, 1,000 unique repo visitors a month, 300 installer downloads, 10 people who wrote in who aren't the owner).
 
+## Where we are (update at the end of each session)
+
+As of 2026-12-21, on `master`:
+
+- **Built (M0, first slice):** add a project from a GitHub URL or folder, with detection of its npm packages, release
+  installers and website; daily snapshot while open (GitHub stars with dates, traffic, referrers, paths, clones,
+  release downloads, issues from others; npm downloads; the website answering); dashboard with the funnel, charts and
+  table views; CSV export to `metrics/`; remove project; dark (default) and light theme in the sldev look.
+- **Built: the presence inventory.** "Where it is" (places found plus links the owner adds, recognised by address,
+  kept as `links:` in `sources.yml`) and "The basics" (description, topics, license, README picture and install
+  section, npm keywords, website up, which analytics tool it loads), stored daily as `fact.*` and `site.*` samples.
+- **Found on sldev-io** (the first recommendations, not to be fixed by hand, per Decided below): no repository
+  topics, no screenshot or GIF in the README, no npm keywords on `sldev-cli`, no site analytics (by choice).
+- **M0 still to do:** PyPI, and a week of real history (the owner runs the app daily).
+- **Next:** M1 Know, the first agent feature: run the owner's CLI agent to draft `projects/<id>/brief.md` from the
+  project's material and its presence, for the owner to correct. Then a first assessment that proposes 2–3
+  experiments from the record and the brief.
+
 ## Commands
 
 ```bash
@@ -233,6 +251,11 @@ and kind to a reader who is nervous about promoting their own work.
   M0 stores no GitHub token. The vault arrives with the first source that needs its own token (analytics, channels).
 - 2026-12-21: samples are keyed by **source and target** (a repository, a package), not by project, so two projects
   sharing a repository (sldev-io and sldev-cli) share its history, and removing a project never loses numbers.
+- 2026-12-21: **presence is part of the record**: where a project is and its basics are measured daily like numbers,
+  so an experiment can show what changed. The website check is one GET of the home page; no answer at all records
+  nothing (the owner may be offline) rather than "down".
+- 2026-12-21: first-run copy stays generic (what Beyond is for); source details (GitHub's 14 days, `gh`) appear only
+  where they matter.
 
 ## Open questions
 

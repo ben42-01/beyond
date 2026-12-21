@@ -11,7 +11,7 @@ import { snapshotGithub } from '../src/main/sources/github'
 import { listProjects, removeProject, saveProject } from '../src/main/workspace'
 import { fakeHttp } from './fakeHttp'
 
-const widget: Project = { id: 'widget', name: 'Widget', github: 'acme/widget', npm: ['widget-cli'], added: '2026-12-21' }
+const widget: Project = { id: 'widget', name: 'Widget', github: 'acme/widget', npm: ['widget-cli'], site: 'https://widget.example', links: [], added: '2026-12-21' }
 const NOW = new Date('2026-12-21T12:00:00Z')
 
 let dir: string
@@ -53,11 +53,32 @@ describe('a snapshot', () => {
     ])
     expect(d.runs.map((r) => [r.source, r.ok, r.error])).toEqual([
       ['github', true, null],
-      ['npm', true, null]
+      ['npm', true, null],
+      ['site', true, null]
     ])
   })
 
-  it('exports the whole history to the workspace as CSV', async () => {
+  it('records where the project is and its basics', async () => {
+    const m = measure()
+    await m.snapshot(widget)
+    const { places, checks } = m.dashboard(widget).presence
+    expect(places.map((p) => p.label)).toEqual(['GitHub', 'GitHub Releases', 'npm', 'Website'])
+    expect(Object.fromEntries(checks.map((c) => [c.id, c.state]))).toEqual({
+      description: 'ok',
+      topics: 'todo',
+      license: 'ok',
+      homepage: 'ok',
+      'readme-image': 'todo',
+      'readme-install': 'ok',
+      releases: 'ok',
+      'npm-keywords-widget-cli': 'ok',
+      'site-up': 'ok',
+      'site-analytics': 'info'
+    })
+    expect(checks.find((c) => c.id === 'site-analytics')!.detail).toContain('Plausible')
+  })
+
+    it('exports the whole history to the workspace as CSV', async () => {
     await measure().snapshot(widget)
     const csv = readFileSync(join(dir, 'ws', 'metrics', 'widget.csv'), 'utf8').split('\n')
     expect(csv[0]).toBe('day,source,target,metric,key,value')
@@ -108,7 +129,7 @@ describe('a snapshot', () => {
   })
 
   it('says null, not 0, for what a project does not measure', async () => {
-    const pkgOnly: Project = { id: 'p', name: 'p', npm: ['widget-cli'], added: '2026-12-21' }
+    const pkgOnly: Project = { id: 'p', name: 'p', npm: ['widget-cli'], links: [], added: '2026-12-21' }
     const m = measure(fakeHttp(), [pkgOnly])
     await m.snapshot(pkgOnly)
     const d = m.dashboard(pkgOnly)

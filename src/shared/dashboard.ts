@@ -1,4 +1,5 @@
 import { addDays, daysBetween } from './days'
+import { checklist, placesOf, type Facts } from './presence'
 import type { Dashboard, Day, FunnelStage, KeyedValue, Project, RunInfo, Sample, SeriesPoint, SourceId } from './types'
 
 /** A stored sample with the source and target it was read from. */
@@ -42,9 +43,33 @@ function daily(rows: Row[], metric: string): Map<Day, number> {
 
 const fmt = (n: number): string => n.toLocaleString('en-US')
 
+/** The presence facts on the last day each was measured. */
+function factsOf(gh: Row[], npm: Row[], site: Row[]): Facts {
+  const one = (rows: Row[], metric: string): number | undefined => latest(rows, metric) ?? undefined
+  const npmKeywords: Record<string, number> = {}
+  for (const target of [...new Set(npm.map((r) => r.target))]) {
+    const v = latest(npm.filter((r) => r.target === target), 'fact.keywords')
+    if (v !== null) npmKeywords[target] = v
+  }
+  return {
+    description: one(gh, 'fact.description'),
+    homepage: one(gh, 'fact.homepage'),
+    topics: one(gh, 'fact.topics'),
+    license: one(gh, 'fact.license'),
+    readmeImage: one(gh, 'fact.readme.image'),
+    readmeInstall: one(gh, 'fact.readme.install'),
+    releases: one(gh, 'fact.releases'),
+    npmKeywords,
+    siteUp: one(site, 'site.up'),
+    siteAnalytics: latestByKey(site, 'site.analytics').map((a) => a.key)
+  }
+}
+
 export function buildDashboard(project: Project, rows: Row[], runs: RunInfo[], today: Day): Dashboard {
   const gh = rows.filter((r) => r.source === 'github')
   const npm = rows.filter((r) => r.source === 'npm')
+  const site = rows.filter((r) => r.source === 'site')
+  const facts = factsOf(gh, npm, site)
 
   const views = daily(gh, 'views.count')
   const viewUniques = daily(gh, 'views.uniques')
@@ -122,6 +147,7 @@ export function buildDashboard(project: Project, rows: Row[], runs: RunInfo[], t
     referrers,
     paths: latestByKey(gh, 'path.count14d'),
     assets,
+    presence: { places: placesOf(project, (facts.releases ?? 0) > 0), checks: checklist(project, facts) },
     trafficKept: { since: viewDays[0] ?? null, days: viewDays.length }
   }
 }

@@ -25,7 +25,8 @@ const routes = [
   [/^search\/issues\?/, 'search-others.json'],
   [/^repos\/acme\/widget\/git\/trees\//, 'tree.json'],
   [/^repos\/acme\/widget\/contents\/package\.json$/, 'contents-package.json'],
-  [/^repos\/acme\/widget\/contents\/cli\/package\.json$/, 'contents-cli-package.json']
+  [/^repos\/acme\/widget\/contents\/cli\/package\.json$/, 'contents-cli-package.json'],
+  [/^repos\/acme\/widget\/readme$/, 'readme.json']
 ]
 const r = routes.find(([re]) => re.test(p))
 if (!r) {

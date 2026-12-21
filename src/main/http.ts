@@ -6,12 +6,20 @@ export interface Http {
   gh<T>(path: string, accept?: string): Promise<T>
   /** GET a public JSON API; null on 404 */
   json<T>(url: string): Promise<T | null>
+  /** GET a public page (the project's own website); its status and up to 1 MB of its HTML */
+  page(url: string): Promise<{ status: number; html: string }>
 }
 
 /** Public endpoints, overridable so the e2e harness can serve fixtures. */
 export const endpoints = {
   npmApi: process.env.BEYOND_NPM_API || 'https://api.npmjs.org',
   npmRegistry: process.env.BEYOND_NPM_REGISTRY || 'https://registry.npmjs.org'
+}
+
+/** e2e only: `BEYOND_SITE_REWRITE=<from>=><to>` serves a fixture website from the harness instead of the internet. */
+function siteUrl(url: string): string {
+  const [from, to] = (process.env.BEYOND_SITE_REWRITE ?? '').split('=>')
+  return from && to && url.startsWith(from) ? to + url.slice(from.length) : url
 }
 
 /** What a failed gh call means, in the words the dashboard shows. */
@@ -45,5 +53,9 @@ export const realHttp: Http = {
     if (res.status === 404) return null
     if (!res.ok) throw new Error(`${new URL(url).host} answered ${res.status}`)
     return (await res.json()) as T
+  },
+  async page(url: string): Promise<{ status: number; html: string }> {
+    const res = await fetch(siteUrl(url), { headers: { 'User-Agent': 'sldev-beyond', Accept: 'text/html' }, redirect: 'follow', signal: AbortSignal.timeout(20000) })
+    return { status: res.status, html: (await res.text()).slice(0, 1024 * 1024) }
   }
 }

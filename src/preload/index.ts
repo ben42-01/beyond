@@ -20,7 +20,9 @@ const api: BeyondApi = {
     pickFolder: () => ipcRenderer.invoke('projects:pickFolder'),
     detect: (input) => ipcRenderer.invoke('projects:detect', input),
     add: (p) => ipcRenderer.invoke('projects:add', p),
-    remove: (id) => ipcRenderer.invoke('projects:remove', id)
+    remove: (id) => ipcRenderer.invoke('projects:remove', id),
+    addLink: (id, url) => ipcRenderer.invoke('projects:addLink', id, url),
+    removeLink: (id, url) => ipcRenderer.invoke('projects:removeLink', id, url)
   },
   dashboard: (id) => ipcRenderer.invoke('dashboard:get', id),
   snapshot: (id) => ipcRenderer.invoke('snapshot:run', id),

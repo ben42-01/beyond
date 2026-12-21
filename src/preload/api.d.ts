@@ -20,6 +20,9 @@ export interface BeyondApi {
     add(p: NewProject): Promise<Project>
     /** deletes projects/<id>/ from the workspace; measured history stays */
     remove(id: string): Promise<void>
+    /** another place the project is (a social account, a store page, a directory), kept in its sources.yml */
+    addLink(id: string, url: string): Promise<void>
+    removeLink(id: string, url: string): Promise<void>
   }
   dashboard(id: string): Promise<Dashboard>
   snapshot(id: string): Promise<void>

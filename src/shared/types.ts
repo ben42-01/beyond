@@ -1,10 +1,11 @@
+import type { Check, Place } from './presence'
 import type { ThemePref } from './theme'
 
 /** A day in UTC, `YYYY-MM-DD`: the unit every series is stored in. */
 export type Day = string
 
 /** Where a number comes from: one source module reading one target (a repository, a package). */
-export type SourceId = 'github' | 'npm'
+export type SourceId = 'github' | 'npm' | 'site'
 
 /**
  * One measured value. `key` splits a metric by something (a referrer, a path, a release asset); '' when it doesn't.
@@ -27,6 +28,8 @@ export interface Project {
   /** npm package names */
   npm: string[]
   site?: string
+  /** other places the project is, added by the owner: social accounts, store pages, directories */
+  links: string[]
   added: Day
 }
 
@@ -85,6 +88,8 @@ export interface Dashboard {
   referrers: KeyedValue[]
   paths: KeyedValue[]
   assets: KeyedValue[]
+  /** where the project is, and the basics a visitor or a search notices first */
+  presence: { places: Place[]; checks: Check[] }
   /** the first day Beyond has traffic for, and how many days of it: GitHub alone keeps 14 */
   trafficKept: { since: Day | null; days: number }
 }
@@ -98,4 +103,4 @@ export interface FunnelStage {
 }
 
 /** What the add form sends back: the detected project as the owner confirmed or edited it. */
-export type NewProject = Omit<Project, 'id' | 'added'>
+export type NewProject = Omit<Project, 'id' | 'added' | 'links'> & { links?: string[] }

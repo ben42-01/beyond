@@ -22,6 +22,8 @@ export interface GhRepo {
   forks_count: number
   subscribers_count?: number
   default_branch: string
+  topics?: string[]
+  license?: { spdx_id: string } | null
 }
 export interface GhStargazer {
   starred_at: string
@@ -63,7 +65,12 @@ export function repoSamples(r: GhRepo, today: Day): Sample[] {
   return [
     { metric: 'stars.total', key: '', day: today, value: r.stargazers_count },
     { metric: 'forks.total', key: '', day: today, value: r.forks_count },
-    { metric: 'watchers.total', key: '', day: today, value: r.subscribers_count ?? 0 }
+    { metric: 'watchers.total', key: '', day: today, value: r.subscribers_count ?? 0 },
+    // presence facts: what a visitor or a search sees on the repository page
+    { metric: 'fact.description', key: '', day: today, value: r.description?.trim() ? 1 : 0 },
+    { metric: 'fact.homepage', key: '', day: today, value: r.homepage?.trim() ? 1 : 0 },
+    { metric: 'fact.topics', key: '', day: today, value: r.topics?.length ?? 0 },
+    { metric: 'fact.license', key: '', day: today, value: r.license && r.license.spdx_id !== 'NOASSERTION' ? 1 : 0 }
   ]
 }
 

@@ -24,6 +24,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 // fake npm: the downloads API and the registry, from test/fixtures/npm
 const npmFixtures = path.join(repoRoot, 'test/fixtures/npm')
 const npm = http.createServer((req, res) => {
+  // the fixture project's website (BEYOND_SITE_REWRITE points https://widget.example here)
+  if (req.url.startsWith('/site')) {
+    res.writeHead(200, { 'Content-Type': 'text/html' })
+    return res.end(fs.readFileSync(path.join(repoRoot, 'test/fixtures/site/index.html')))
+  }
   const file = /^\/downloads\/range\/[^/]+\/widget-cli$/.test(req.url) ? 'range-year.json' : req.url === '/widget-cli' ? 'registry-widget-cli.json' : null
   res.writeHead(file ? 200 : 404, { 'Content-Type': 'application/json' })
   res.end(file ? fs.readFileSync(path.join(npmFixtures, file)) : '{"error":"not found"}')
@@ -33,6 +38,7 @@ npm.listen(0, '127.0.0.1', () => {
   const base = `http://127.0.0.1:${npm.address().port}`
   process.env.BEYOND_NPM_API = base
   process.env.BEYOND_NPM_REGISTRY = base
+  process.env.BEYOND_SITE_REWRITE = `https://widget.example=>${base}/site`
   process.env.PATH = path.join(__dirname, 'fakebin') + path.delimiter + process.env.PATH
   process.env.FAKE_GH_LOG = path.join(tmp, 'gh.log')
   Object.assign(process.env, scenario.env ?? {})

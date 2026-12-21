@@ -12,6 +12,7 @@ import {
   type GhStargazer,
   type GhTraffic
 } from '@shared/github'
+import { readmeFacts } from '@shared/presence'
 import type { Day, Sample } from '@shared/types'
 import type { Http } from '../http'
 import type { SourceResult } from './index'
@@ -61,7 +62,22 @@ export async function snapshotGithub(repo: string, http: Http, today: Day): Prom
     part('stars', async () =>
       stars > STAR_PAGES * 100 ? [] : starSamples(await pages<GhStargazer>(http, `${r}/stargazers`, STAR_PAGES, 'application/vnd.github.star+json'))
     ),
-    part('releases', async () => releaseSamples(await pages<GhRelease>(http, `${r}/releases`, 10), today)),
+    part('releases', async () => {
+      const list = await pages<GhRelease>(http, `${r}/releases`, 10)
+      return [...releaseSamples(list, today), { metric: 'fact.releases', key: '', day: today, value: list.filter((x) => !x.draft).length }]
+    }),
+    part('readme', async () => {
+      const file = await http.gh<{ content: string }>(`${r}/readme`).catch((e: Error) => {
+        // no README is a fact worth showing, not an error
+        if (/has no/.test(e.message)) return { content: '' }
+        throw e
+      })
+      const f = readmeFacts(Buffer.from(file.content, 'base64').toString('utf8'))
+      return [
+        { metric: 'fact.readme.image', key: '', day: today, value: f.image ? 1 : 0 },
+        { metric: 'fact.readme.install', key: '', day: today, value: f.install ? 1 : 0 }
+      ]
+    }),
     part('issues', async () => {
       const s = await http.gh<{ total_count: number }>(`search/issues?q=${encodeURIComponent(othersQuery(repo))}&per_page=1`)
       return [{ metric: 'others.items', key: '', day: today, value: s.total_count }]

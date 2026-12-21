@@ -3,7 +3,7 @@ import { parseGithubRepo } from './repo'
 import type { Project } from './types'
 
 const HEADER = `# sldev Beyond: what to measure for this project. Edit it freely; Beyond reads it again on start.
-# github: owner/repo · npm: package names · site: the project's website
+# github: owner/repo · npm: package names · site: the project's website · links: other places it is
 `
 
 /** `projects/<id>/sources.yml` → Project. Unknown fields are ignored; a bad repository is dropped, not guessed. */
@@ -14,7 +14,8 @@ export function parseProjectFile(id: string, text: string): Project {
   const github = str(y.github) ? (parseGithubRepo(str(y.github)!) ?? undefined) : undefined
   // yaml reads an unquoted date as a string with the default schema, but be safe about Date objects
   const added = y.added instanceof Date ? y.added.toISOString().slice(0, 10) : (str(y.added) ?? '')
-  return { id, name: str(y.name) ?? id, description: str(y.description), github, npm, site: str(y.site), added }
+  const links = Array.isArray(y.links) ? y.links.filter((l): l is string => typeof l === 'string' && /^https?:\/\//.test(l.trim())).map((l) => l.trim()) : []
+  return { id, name: str(y.name) ?? id, description: str(y.description), github, npm, site: str(y.site), links, added }
 }
 
 export function projectFileText(p: Project): string {
@@ -23,6 +24,7 @@ export function projectFileText(p: Project): string {
   if (p.github) body.github = p.github
   body.npm = p.npm
   if (p.site) body.site = p.site
+  if (p.links.length) body.links = p.links
   body.added = p.added
   return HEADER + stringify(body)
 }

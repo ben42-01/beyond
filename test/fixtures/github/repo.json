@@ -5,5 +5,12 @@
   "stargazers_count": 3,
   "forks_count": 1,
   "subscribers_count": 2,
-  "default_branch": "main"
+  "default_branch": "main",
+  "topics": [
+    "cli",
+    "widgets"
+  ],
+  "license": {
+    "spdx_id": "MIT"
+  }
 }

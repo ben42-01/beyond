@@ -47,13 +47,30 @@ module.exports = async (h) => {
   h.expect((await h.text('[data-testid=dashboard]')).includes('14 days kept since 2026-12-08'), 'says how much traffic history Beyond keeps')
   await h.shot('2-dashboard')
 
+  // presence: where it is, and the basics
+  const presence = await h.text('[data-testid=presence]')
+  h.expect(['GitHub', 'GitHub Releases', 'npm', 'Website'].every((l) => presence.includes(l)), 'lists the places found from the project')
+  h.expect(presence.includes('Repository topics') && presence.includes('Only 2 topics'), 'checks topics and says what to do')
+  h.expect(presence.includes('Uses Plausible'), 'finds the analytics tool the website already uses')
+  await h.setValue('[data-testid=link-input]', 'not a link')
+  await h.click('[data-testid=presence] button', 'Add')
+  h.expect(await h.until(async () => (await h.text('[data-testid=presence] .error')).includes('not a web address')), 'refuses what is not a link')
+  await h.setValue('[data-testid=link-input]', 'https://bsky.app/profile/widget.example')
+  await h.click('[data-testid=presence] button', 'Add')
+  h.expect(await h.until(async () => (await h.text('[data-testid=presence]')).includes('Bluesky')), 'an added link is recognised as Bluesky')
+  h.expect(fs.readFileSync(path.join(ws, 'projects', 'widget', 'sources.yml'), 'utf8').includes('https://bsky.app/profile/widget.example'), 'and kept in sources.yml')
+  await h.js(`document.querySelector('[data-testid=presence]').scrollIntoView()`)
+  await h.wait(200)
+  await h.shot('2b-presence')
+  await h.js(`document.querySelector('.main').scrollTop = 0`)
+
   // hover a column: the tooltip names the day and the value
   await h.js(`document.querySelector('.chart .hit').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`)
   await h.wait(200)
   h.expect((await h.text('.tip')).includes('Dec 8'), 'hovering a day shows its tooltip')
   await h.click('.linkish', 'Table')
   await h.wait(200)
-  h.expect((await h.text('.card table.list')).includes('2026-12-21'), 'the chart has a table view')
+  h.expect((await h.text('.grid2 .card table.list')).includes('2026-12-21'), 'the chart has a table view')
 
   // the theme switch: light, then back to dark
   await h.click('.seg button', 'Light')
